@@ -86,31 +86,24 @@
   <script type="module">
     const projects = [
       {
-        title: "IQ Expander Restored",
+        title: "G.A.R.V.I.S.",
         description: {
-          fr: "Un ancien jeu vidéo de puzzle point-and-click restauré pour les ordinateurs modernes.",
-          en: "An old point-and-click puzzle video game restored for modern computers."
+          fr: "Outil d'exploration de graphes en réalité virtuelle pour des applications en cybersécurité.",
+          en: "A virtual reality graph exploration tool for cybersecurity applications."
         },
-        image: "assets/images/IqExpander/RestoredIcon.png",
-        link: "iqexpander.html"
+        tags: ["React", "Three.js", "WebXR", "Meta Quest 3"],
+        image: "assets/images/GARVIS/Logo.png",
+        link: "garvis.html"
       },
       {
-        title: "Ludoie",
+        title: "Vector Heat Method",
         description: {
-          fr: "Jeu vidéo combinant le jeu de l'oie et les petits chevaux!",
-          en: "A video game combining Snakes and Ladders and Ludo!"
+          fr: "Implémentation de la Vector Heat Method dans la bibliothèque de géométrie CGoGN (TER de Master 1).",
+          en: "An implementation of the Vector Heat Method in the CGoGN geometry library (Master 1 research project)."
         },
-        image: "assets/images/Ludoie/LudoieIcon.png",
-        link: "ludoie.html"
-      },
-      {
-        title: "Metroid Prime VR",
-        description: {
-          fr: "Une courte expérience VR non officielle de Metroid Prime pour Oculus Quest 2.",
-          en: "A short unofficial Metroid Prime VR experience for Oculus Quest 2."
-        },
-        image: "assets/images/MetroidVR/MetroidVRIcon.png",
-        link: "metroidvr.html"
+        tags: ["C++", "CGoGN", "Eigen"],
+        image: "assets/images/TER/TERIcon.png",
+        link: "ter.html"
       },
       {
         title: "Thermal Ablation",
@@ -118,6 +111,7 @@
           fr: "Module Python pour 3D Slicer qui aide à planifier une ablation thermique du foie",
           en: "A Python module for 3D Slicer that helps plan thermal ablation of the liver."
         },
+        tags: ["Python", "3D Slicer", "VTK"],
         image: "assets/images/Ablation/AblationIcon.png",
         link: "ablation.html"
       },
@@ -127,17 +121,39 @@
           fr: "Jeu vidéo de puzzle jouant sur les phénomènes lumineux.",
           en: "A puzzle video game playing with light phenomena."
         },
+        tags: ["Unreal Engine 5", "Blender"],
         image: "assets/images/PoissonLanterne/PoissonLanterneIcon.png",
         link: "poisson_lanterne.html"
       },
       {
-        title: "G.A.R.V.I.S.",
+        title: "Metroid Prime VR",
         description: {
-          fr: "Outil d'exploration de graphes en réalité virtuelle pour des applications en cybersécurité.",
-          en: "A virtual reality graph exploration tool for cybersecurity applications."
+          fr: "Une courte expérience VR non officielle de Metroid Prime pour Oculus Quest 2.",
+          en: "A short unofficial Metroid Prime VR experience for Oculus Quest 2."
         },
-        image: "assets/images/GARVIS/Logo.png",
-        link: "garvis.html"
+        tags: ["Unity", "OpenXR", "Blender"],
+        image: "assets/images/MetroidVR/MetroidVRIcon.png",
+        link: "metroidvr.html"
+      },
+      {
+        title: "Ludoie",
+        description: {
+          fr: "Jeu vidéo combinant le jeu de l'oie et les petits chevaux!",
+          en: "A video game combining Snakes and Ladders and Ludo!"
+        },
+        tags: ["UI/UX", "Figma", "Photoshop"],
+        image: "assets/images/Ludoie/LudoieIcon.png",
+        link: "ludoie.html"
+      },
+      {
+        title: "IQ Expander Restored",
+        description: {
+          fr: "Un ancien jeu vidéo de puzzle point-and-click restauré pour les ordinateurs modernes.",
+          en: "An old point-and-click puzzle video game restored for modern computers."
+        },
+        tags: ["GameMaker Studio 2", "Photoshop"],
+        image: "assets/images/IqExpander/RestoredIcon.png",
+        link: "iqexpander.html"
       },
     ];
 
@@ -169,6 +185,17 @@
       pEn.dataset.lang = 'en';
       pEn.textContent = project.description.en;
       div.appendChild(pEn);
+
+      if (project.tags && project.tags.length) {
+        const tags = document.createElement('ul');
+        tags.classList.add('project-tags');
+        project.tags.forEach(tag => {
+          const li = document.createElement('li');
+          li.textContent = tag;
+          tags.appendChild(li);
+        });
+        div.appendChild(tags);
+      }
 
       a.appendChild(div);
       container.appendChild(a);

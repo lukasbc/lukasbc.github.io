@@ -66,6 +66,21 @@ body {
     color: #666;
     font-size: 0.95em;
 }
+.project-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+}
+.project-tags li {
+    background: #e8ecf2;
+    color: #445;
+    font-size: 0.8em;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
 a.project-link {
     text-decoration: none;
     color: inherit;

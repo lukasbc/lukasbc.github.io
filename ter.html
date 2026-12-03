@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="UTF-8">
+  <script src="assets/js/pagelang.js"></script>
+  <title>Vector Heat Method dans CGoGN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="assets/css/styleter.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+</head>
+<body>
+
+  <main>
+    
+    <img src="assets/images/TER/Header.png" alt="Vector Heat Method dans CGoGN" class="content-image" style="width: 100%;">
+    <h1 class="page-title" data-lang="fr">Implémentation de la Vector Heat Method dans CGoGN</h1>
+    <h1 class="page-title" data-lang="en">Implementing the Vector Heat Method in CGoGN</h1>
+
+
+    <h2 data-lang="fr">Présentation et contexte</h2>
+    <h2 data-lang="en">Overview and context</h2>
+
+    <p data-lang="fr">
+      Travail d'Étude et de Recherche (TER) de Master 1 Image et 3D à l'Université de Strasbourg,
+      encadré par Pierre Kraemer. L'objectif était d'implémenter la Vector Heat Method
+      (Sharp et al., 2019) dans CGoGN, la bibliothèque de géométrie développée par l'équipe IGG
+      du laboratoire ICube.
+    </p>
+    <p data-lang="en">
+      A Master 1 (Image and 3D) research project (TER) at the University of Strasbourg,
+      supervised by Pierre Kraemer. The goal was to implement the Vector Heat Method
+      (Sharp et al., 2019) in CGoGN, the geometry library developed by the IGG team
+      at the ICube laboratory.
+    </p>
+
+    <h2 data-lang="fr">Problématique</h2>
+    <h2 data-lang="en">The problem</h2>
+
+    <p data-lang="fr">
+      Sur une surface courbe, déplacer un vecteur d'un point à un autre en gardant une direction
+      cohérente avec la surface (le transport parallèle) est bien plus difficile que dans le plan.
+      Les méthodes classiques sont coûteuses, compliquées à implémenter et fragiles sur des maillages
+      irréguliers ou bruités. Ce problème apparaît en robotique, en informatique graphique
+      (champs de vecteurs lisses pour des textures ou des effets) et en imagerie médicale.
+    </p>
+    <p data-lang="en">
+      On a curved surface, moving a vector from one point to another while keeping its direction
+      consistent with the surface (parallel transport) is much harder than in the plane.
+      Classic methods are expensive, hard to implement and break down on irregular or noisy meshes.
+      This problem comes up in robotics, in computer graphics (smooth vector fields for textures
+      or effects) and in medical imaging.
+    </p>
+
+    <h2 data-lang="fr">La méthode</h2>
+    <h2 data-lang="en">The method</h2>
+
+    <p data-lang="fr">
+      La Vector Heat Method étend la Heat Method scalaire (Crane et al., 2013), qui calcule des
+      distances géodésiques en simulant la diffusion de la chaleur. Ici, on ne diffuse plus une
+      température mais un champ de vecteurs tangents, avec le <b>laplacien de connexion</b>:
+      un laplacien qui tient compte de la rotation entre les repères tangents de deux sommets voisins.
+      Le transport parallèle se ramène ainsi à la résolution de quelques systèmes linéaires creux,
+      sans jamais tracer de géodésiques.
+    </p>
+    <p data-lang="en">
+      The Vector Heat Method extends the scalar Heat Method (Crane et al., 2013), which computes
+      geodesic distances by simulating heat diffusion. Instead of a temperature, it diffuses a
+      tangent vector field using the <b>connection Laplacian</b>: a Laplacian that accounts for
+      the rotation between the tangent frames of neighbouring vertices.
+      Parallel transport then comes down to solving a few sparse linear systems,
+      without ever tracing geodesics.
+    </p>
+
+    <ul data-lang="fr">
+      <li><b>Diffusion vectorielle</b>: le champ initial est diffusé sur la surface avec le laplacien de connexion,
+        ce qui donne la bonne direction en chaque sommet.</li>
+      <li><b>Correction de la norme</b>: la diffusion écrase la norme des vecteurs. Deux équations de la chaleur
+        scalaires (normes initiales et fonction indicatrice de la source) permettent de la retrouver.</li>
+      <li><b>Reconstruction</b>: on combine la direction issue de la diffusion vectorielle et la norme corrigée
+        pour obtenir le champ transporté.</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>Vector diffusion</b>: the initial field is diffused over the surface with the connection Laplacian,
+        which gives the correct direction at each vertex.</li>
+      <li><b>Magnitude correction</b>: diffusion shrinks the vectors' magnitude. Two scalar heat equations
+        (initial magnitudes and the source's indicator function) recover it.</li>
+      <li><b>Reconstruction</b>: the direction from the vector diffusion and the corrected magnitude
+        are combined to get the transported field.</li>
+    </ul>
+
+    <h2 data-lang="fr">Ce que j'ai implémenté</h2>
+    <h2 data-lang="en">What I implemented</h2>
+
+    <p data-lang="fr">
+      CGoGN avait déjà la Heat Method scalaire pour les distances géodésiques, mais rien pour transporter
+      des vecteurs. J'ai implémenté toute la chaîne de la Vector Heat Method:
+    </p>
+    <p data-lang="en">
+      CGoGN already had the scalar Heat Method for geodesic distances, but nothing to transport vectors.
+      I implemented the whole Vector Heat Method pipeline:
+    </p>
+
+    <ul data-lang="fr">
+      <li><b>Prétraitement</b>: calcul des angles aux coins des triangles et des angles polaires des demi-arêtes
+        autour de chaque sommet, pour définir un repère tangent local.</li>
+      <li><b>Assemblage des opérateurs</b>: matrice de masse, laplacien cotangent et laplacien de connexion
+        (avec ses rotations complexes), construits triangle par triangle.</li>
+      <li><b>Résolution</b>: les trois systèmes de la chaleur avec le solveur creux d'Eigen, en réutilisant
+        la factorisation pour les deux résolutions scalaires.</li>
+      <li><b>Module d'interface</b>: un module CGoGN pour choisir le maillage, les sommets sources et le
+        paramètre de temps, lancer le calcul et afficher le champ de vecteurs sur la surface.</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>Preprocessing</b>: corner angles of triangles and polar angles of half-edges around each vertex,
+        to define a local tangent frame.</li>
+      <li><b>Operator assembly</b>: mass matrix, cotangent Laplacian and connection Laplacian
+        (with its complex rotations), built triangle by triangle.</li>
+      <li><b>Solving</b>: the three heat systems with Eigen's sparse solver, reusing the factorisation
+        for both scalar solves.</li>
+      <li><b>Interface module</b>: a CGoGN module to pick the mesh, the source vertices and the time parameter,
+        run the computation and display the vector field on the surface.</li>
+    </ul>
+
+    <h2 data-lang="fr">Résultats</h2>
+    <h2 data-lang="en">Results</h2>
+
+    <p data-lang="fr">
+      Sur plusieurs maillages, le champ transporté reste lisse et cohérent, même dans les zones très courbes
+      ou irrégulières. Temps de calcul total:
+    </p>
+    <p data-lang="en">
+      On several meshes, the transported field stays smooth and consistent, even in highly curved
+      or irregular areas. Total computation time:
+    </p>
+
+    <ul data-lang="fr">
+      <li><b>socket</b> (836 sommets): 12 ms</li>
+      <li><b>raptor</b> (51 056 sommets): 229 ms</li>
+      <li><b>bimba</b> (74 764 sommets): 1,7 s</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>socket</b> (836 vertices): 12 ms</li>
+      <li><b>raptor</b> (51,056 vertices): 229 ms</li>
+      <li><b>bimba</b> (74,764 vertices): 1.7 s</li>
+    </ul>
+
+    <div class="swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery01.png" alt="Image 1">
+        </div>
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery02.png" alt="Image 2">
+        </div>
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery03.png" alt="Image 3">
+        </div>
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery04.png" alt="Image 4">
+        </div>
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery05.png" alt="Image 5">
+        </div>
+        <div class="swiper-slide">
+          <img src="assets/images/TER/Gallery06.png" alt="Image 6">
+        </div>
+      </div>
+
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+    </div>
+
+
+    <h2 data-lang="fr">Technologies et outils utilisés</h2>
+    <h2 data-lang="en">Technologies and tools used</h2>
+
+    <p data-lang="fr">
+      C++, CGoGN (cartes combinatoires, attributs, modules d'interface), Eigen (matrices creuses,
+      factorisation)
+    </p>
+    <p data-lang="en">
+      C++, CGoGN (combinatorial maps, attributes, UI modules), Eigen (sparse matrices,
+      factorisation)
+    </p>
+
+    <h2 data-lang="fr">Rapport</h2>
+    <h2 data-lang="en">Report</h2>
+
+    <p data-lang="fr">
+      Le rapport complet (en anglais) détaille la théorie, l'implémentation et les mesures de performance.
+    </p>
+    <p data-lang="en">
+      The full report details the theory, the implementation and the performance measurements.
+    </p>
+
+    <a href="assets/docs/TER_Rapport.pdf" class="code-btn" target="_blank" rel="noopener">
+      <span data-lang="fr">Lire le rapport (PDF)</span><span data-lang="en">Read the report (PDF)</span>
+    </a>
+
+    <h2 data-lang="fr">Bilan</h2>
+    <h2 data-lang="en">Takeaways</h2>
+
+    <p data-lang="fr">
+      Ce projet m'a fait passer de la théorie de la géométrie différentielle discrète à une implémentation
+      concrète dans une vraie bibliothèque. La principale difficulté a été de comprendre le transport
+      parallèle discret et de bien construire les rotations entre repères tangents, puis de s'approprier
+      la structure de CGoGN. Plusieurs pistes restent ouvertes: utiliser une triangulation de Delaunay
+      intrinsèque pour gagner en précision, ou adapter la méthode aux maillages polygonaux, aux nuages
+      de points et aux volumes.
+    </p>
+    <p data-lang="en">
+      This project took me from the theory of discrete differential geometry to a concrete implementation
+      in a real library. The main difficulty was understanding discrete parallel transport and building
+      the rotations between tangent frames correctly, then getting to grips with CGoGN's structure.
+      Several directions remain open: using an intrinsic Delaunay triangulation for better accuracy,
+      or adapting the method to polygonal meshes, point clouds and volumes.
+    </p>
+  </main>
+
+  <footer>
+    <button onclick="if(window.parent && window.parent.closeBook) { window.parent.closeBook(); } else { window.location.href='index.html'; }">
+      <span data-lang="fr">← Retour au portfolio</span><span data-lang="en">← Back to portfolio</span>
+    </button>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="assets/js/metroidvr.js"></script>
+</body>
+</html>

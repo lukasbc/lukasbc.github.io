@@ -148,31 +148,22 @@ function setupBook(gltf, position, iconPath, pageUrl) {
 
 // Mise en place des livres dans le shelf
 function loadBooks() {
+    const BOOK_SPACING = 0.35;
+    const bookList = [
+        { model: 'Book1_GARVIS.glb', icon: 'assets/images/GARVIS/Logo.png', page: 'garvis.html' },
+        { model: 'Book1_TER.glb', icon: 'assets/images/TER/TERIcon.png', page: 'ter.html' },
+        { model: 'Book1_Thermal.glb', icon: 'assets/images/Ablation/AblationIcon.png', page: 'ablation.html' },
+        { model: 'Book1_PoissonLanterne.glb', icon: 'assets/images/PoissonLanterne/PoissonLanterneIcon.png', page: 'poisson_lanterne.html' },
+        { model: 'Book1_Metroid.glb', icon: 'assets/images/MetroidVR/MetroidVRIcon.png', page: 'metroidvr.html' },
+        { model: 'Book1_Ludoie.glb', icon: 'assets/images/Ludoie/LudoieIcon.png', page: 'ludoie.html' },
+        { model: 'Book1_IQExpander.glb', icon: 'assets/images/IqExpander/RestoredIcon.png', page: 'iqexpander.html' },
+    ];
 
-    loader.load('assets/models/Book1_IQExpander.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(-1.0, 2.219, 0), 'assets/images/IqExpander/RestoredIcon.png', 'iqexpander.html');
-    });
-
-
-    loader.load('assets/models/Book1_Ludoie.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(-.6, 2.219, 0), 'assets/images/Ludoie/LudoieIcon.png', 'ludoie.html');
-    });
-
-
-    loader.load('assets/models/Book1_Metroid.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(-.2, 2.219, 0), 'assets/images/MetroidVR/MetroidVRIcon.png', 'metroidvr.html');
-    });
-
-    loader.load('assets/models/Book1_Thermal.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(0.2, 2.219, 0), 'assets/images/Ablation/AblationIcon.png', 'ablation.html');
-    });
-
-    loader.load('assets/models/Book1_PoissonLanterne.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(0.6, 2.219, 0), 'assets/images/PoissonLanterne/PoissonLanterneIcon.png', 'poisson_lanterne.html');
-    });
-
-    loader.load('assets/models/Book1_GARVIS.glb', (gltf) => {
-        setupBook(gltf, new THREE.Vector3(1.0, 2.219, 0), 'assets/images/GARVIS/Logo.png', 'garvis.html');
+    bookList.forEach((b, i) => {
+        const x = (i - (bookList.length - 1) / 2) * BOOK_SPACING;
+        loader.load('assets/models/' + b.model, (gltf) => {
+            setupBook(gltf, new THREE.Vector3(x, 2.219, 0), b.icon, b.page);
+        });
     });
 }
 
